@@ -346,14 +346,8 @@ fun getToggleIcon(toggleKey: String?): ImageVector {
         "battery_saver" -> AppIcons.BatterySaver
         "color_inversion" -> AppIcons.InvertColors
         "eye_protection" -> AppIcons.Nightlight
-        "bluetooth" -> AppIcons.Bluetooth
         "wifi" -> AppIcons.Wifi
         "mobile_data" -> AppIcons.SignalCellular
-        "airplane_mode" -> AppIcons.AirplaneMode
-        "data_saver" -> AppIcons.DataSaver
-        "location" -> AppIcons.Location
-        "camera_access" -> AppIcons.Videocam
-        "microphone_access" -> AppIcons.Mic
         else -> AppIcons.Widgets
     }
 }

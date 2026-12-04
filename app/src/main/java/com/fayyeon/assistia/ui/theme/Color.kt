@@ -24,7 +24,6 @@ val OnSurfaceLight = Color(0xFF1A1C1E)
 val SurfaceVariantLight = Color(0xFFF1F3F5)
 val OnSurfaceVariantLight = Color(0xFF44474E)
 
-// Dark Palette
 val PrimaryDark = Color(0xFF8FCDFF)
 val OnPrimaryDark = Color(0xFF003450)
 val PrimaryContainerDark = Color(0xFF004B72)

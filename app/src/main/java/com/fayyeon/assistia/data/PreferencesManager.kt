@@ -1,119 +1,99 @@
 package com.fayyeon.assistia.data
 
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "assistia_prefs")
+class PreferencesManager(context: Context) {
 
-class PreferencesManager(private val context: Context) {
+    private val prefs = context.getSharedPreferences("assistia_prefs", Context.MODE_PRIVATE)
 
-    private object Keys {
-        val ACTION_ID = stringPreferencesKey("action_id")
-        val ACTION_TYPE = stringPreferencesKey("action_type")
-        val ACTION_TITLE = stringPreferencesKey("action_title")
-        val ACTION_SUBTITLE = stringPreferencesKey("action_subtitle")
-        val PACKAGE_NAME = stringPreferencesKey("package_name")
-        val ACTIVITY_NAME = stringPreferencesKey("activity_name")
-        val TOGGLE_KEY = stringPreferencesKey("toggle_key")
-        val ACTION_URL = stringPreferencesKey("action_url")
-        val SAVED_WEBSITE_URL = stringPreferencesKey("saved_website_url")
-        val REQUIRES_ADB = booleanPreferencesKey("requires_adb")
-        val REQUIRES_PERMISSION = stringPreferencesKey("requires_permission")
-        val IS_NON_ROOT_DIRECT = booleanPreferencesKey("is_non_root_direct")
-        val TORCH_STATE = booleanPreferencesKey("torch_state")
-        val AMOLED_MODE = booleanPreferencesKey("amoled_mode")
-        val THEME_MODE = stringPreferencesKey("theme_mode")
-    }
+    private val _selectedAction = MutableStateFlow(readSelectedAction())
+    val selectedActionFlow: Flow<RemapAction> = _selectedAction
 
-    val selectedActionFlow: Flow<RemapAction> = context.dataStore.data.map { prefs ->
-        val id = prefs[Keys.ACTION_ID] ?: RemapAction.DEFAULT.id
-        val typeStr = prefs[Keys.ACTION_TYPE] ?: RemapAction.DEFAULT.type.name
-        val type = try {
-            ActionType.valueOf(typeStr)
-        } catch (e: Exception) {
-            RemapAction.DEFAULT.type
-        }
+    private val _amoledMode = MutableStateFlow(prefs.getBoolean(KEY_AMOLED_MODE, false))
+    val amoledModeFlow: Flow<Boolean> = _amoledMode
 
-        RemapAction(
-            id = id,
+    private val _themeMode = MutableStateFlow(prefs.getString(KEY_THEME_MODE, "SYSTEM") ?: "SYSTEM")
+    val themeModeFlow: Flow<String> = _themeMode
+
+    private val _savedWebsiteUrl = MutableStateFlow(prefs.getString(KEY_SAVED_WEBSITE_URL, "") ?: "")
+    val savedWebsiteUrlFlow: Flow<String> = _savedWebsiteUrl
+
+    private fun readSelectedAction(): RemapAction {
+        val typeStr = prefs.getString(KEY_ACTION_TYPE, RemapAction.DEFAULT.type.name) ?: RemapAction.DEFAULT.type.name
+        val type = try { ActionType.valueOf(typeStr) } catch (_: Exception) { RemapAction.DEFAULT.type }
+        return RemapAction(
+            id = prefs.getString(KEY_ACTION_ID, RemapAction.DEFAULT.id) ?: RemapAction.DEFAULT.id,
             type = type,
-            title = prefs[Keys.ACTION_TITLE] ?: RemapAction.DEFAULT.title,
-            subtitle = prefs[Keys.ACTION_SUBTITLE] ?: RemapAction.DEFAULT.subtitle,
-            packageName = prefs[Keys.PACKAGE_NAME],
-            activityName = prefs[Keys.ACTIVITY_NAME],
-            toggleKey = prefs[Keys.TOGGLE_KEY] ?: RemapAction.DEFAULT.toggleKey,
-            url = prefs[Keys.ACTION_URL],
-            requiresAdb = prefs[Keys.REQUIRES_ADB] ?: false,
-            requiresPermission = prefs[Keys.REQUIRES_PERMISSION],
-            isNonRootDirect = prefs[Keys.IS_NON_ROOT_DIRECT] ?: true
+            title = prefs.getString(KEY_ACTION_TITLE, RemapAction.DEFAULT.title) ?: RemapAction.DEFAULT.title,
+            subtitle = prefs.getString(KEY_ACTION_SUBTITLE, RemapAction.DEFAULT.subtitle) ?: RemapAction.DEFAULT.subtitle,
+            packageName = prefs.getString(KEY_PACKAGE_NAME, null),
+            activityName = prefs.getString(KEY_ACTIVITY_NAME, null),
+            toggleKey = prefs.getString(KEY_TOGGLE_KEY, RemapAction.DEFAULT.toggleKey),
+            url = prefs.getString(KEY_ACTION_URL, null),
+            requiresAdb = prefs.getBoolean(KEY_REQUIRES_ADB, false),
+            requiresPermission = prefs.getString(KEY_REQUIRES_PERMISSION, null),
+            isNonRootDirect = prefs.getBoolean(KEY_IS_NON_ROOT_DIRECT, true)
         )
     }
 
-    suspend fun getSelectedAction(): RemapAction {
-        return selectedActionFlow.first()
-    }
+    fun getSelectedAction(): RemapAction = readSelectedAction()
 
-    suspend fun setSelectedAction(action: RemapAction) {
-        context.dataStore.edit { prefs ->
-            prefs[Keys.ACTION_ID] = action.id
-            prefs[Keys.ACTION_TYPE] = action.type.name
-            prefs[Keys.ACTION_TITLE] = action.title
-            prefs[Keys.ACTION_SUBTITLE] = action.subtitle
-            action.packageName?.let { prefs[Keys.PACKAGE_NAME] = it } ?: prefs.remove(Keys.PACKAGE_NAME)
-            action.activityName?.let { prefs[Keys.ACTIVITY_NAME] = it } ?: prefs.remove(Keys.ACTIVITY_NAME)
-            action.toggleKey?.let { prefs[Keys.TOGGLE_KEY] = it } ?: prefs.remove(Keys.TOGGLE_KEY)
-            action.url?.let { prefs[Keys.ACTION_URL] = it } ?: prefs.remove(Keys.ACTION_URL)
-            prefs[Keys.REQUIRES_ADB] = action.requiresAdb
-            action.requiresPermission?.let { prefs[Keys.REQUIRES_PERMISSION] = it } ?: prefs.remove(Keys.REQUIRES_PERMISSION)
-            prefs[Keys.IS_NON_ROOT_DIRECT] = action.isNonRootDirect
+    fun setSelectedAction(action: RemapAction) {
+        prefs.edit().apply {
+            putString(KEY_ACTION_ID, action.id)
+            putString(KEY_ACTION_TYPE, action.type.name)
+            putString(KEY_ACTION_TITLE, action.title)
+            putString(KEY_ACTION_SUBTITLE, action.subtitle)
+            putString(KEY_PACKAGE_NAME, action.packageName)
+            putString(KEY_ACTIVITY_NAME, action.activityName)
+            putString(KEY_TOGGLE_KEY, action.toggleKey)
+            putString(KEY_ACTION_URL, action.url)
+            putBoolean(KEY_REQUIRES_ADB, action.requiresAdb)
+            putString(KEY_REQUIRES_PERMISSION, action.requiresPermission)
+            putBoolean(KEY_IS_NON_ROOT_DIRECT, action.isNonRootDirect)
+            apply()
         }
+        _selectedAction.value = action
     }
 
-    suspend fun getTorchState(): Boolean {
-        return context.dataStore.data.first()[Keys.TORCH_STATE] ?: false
+    fun getTorchState(): Boolean = prefs.getBoolean(KEY_TORCH_STATE, false)
+
+    fun setTorchState(isOn: Boolean) {
+        prefs.edit().putBoolean(KEY_TORCH_STATE, isOn).apply()
     }
 
-    suspend fun setTorchState(isOn: Boolean) {
-        context.dataStore.edit { prefs ->
-            prefs[Keys.TORCH_STATE] = isOn
-        }
+    fun setAmoledMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AMOLED_MODE, enabled).apply()
+        _amoledMode.value = enabled
     }
 
-    val amoledModeFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[Keys.AMOLED_MODE] ?: false
+    fun setThemeMode(mode: String) {
+        prefs.edit().putString(KEY_THEME_MODE, mode).apply()
+        _themeMode.value = mode
     }
 
-    suspend fun setAmoledMode(enabled: Boolean) {
-        context.dataStore.edit { prefs ->
-            prefs[Keys.AMOLED_MODE] = enabled
-        }
+    fun setSavedWebsiteUrl(url: String) {
+        prefs.edit().putString(KEY_SAVED_WEBSITE_URL, url).apply()
+        _savedWebsiteUrl.value = url
     }
 
-    val themeModeFlow: Flow<String> = context.dataStore.data.map { prefs ->
-        prefs[Keys.THEME_MODE] ?: "SYSTEM"
-    }
-
-    suspend fun setThemeMode(mode: String) {
-        context.dataStore.edit { prefs ->
-            prefs[Keys.THEME_MODE] = mode
-        }
-    }
-
-    val savedWebsiteUrlFlow: Flow<String> = context.dataStore.data.map { prefs ->
-        prefs[Keys.SAVED_WEBSITE_URL] ?: ""
-    }
-
-    suspend fun setSavedWebsiteUrl(url: String) {
-        context.dataStore.edit { prefs ->
-            prefs[Keys.SAVED_WEBSITE_URL] = url
-        }
+    private companion object {
+        const val KEY_ACTION_ID = "action_id"
+        const val KEY_ACTION_TYPE = "action_type"
+        const val KEY_ACTION_TITLE = "action_title"
+        const val KEY_ACTION_SUBTITLE = "action_subtitle"
+        const val KEY_PACKAGE_NAME = "package_name"
+        const val KEY_ACTIVITY_NAME = "activity_name"
+        const val KEY_TOGGLE_KEY = "toggle_key"
+        const val KEY_ACTION_URL = "action_url"
+        const val KEY_SAVED_WEBSITE_URL = "saved_website_url"
+        const val KEY_REQUIRES_ADB = "requires_adb"
+        const val KEY_REQUIRES_PERMISSION = "requires_permission"
+        const val KEY_IS_NON_ROOT_DIRECT = "is_non_root_direct"
+        const val KEY_TORCH_STATE = "torch_state"
+        const val KEY_AMOLED_MODE = "amoled_mode"
+        const val KEY_THEME_MODE = "theme_mode"
     }
 }

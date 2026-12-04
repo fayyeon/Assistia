@@ -45,7 +45,6 @@ class MainViewModel : ViewModel() {
     private val _appActivities = MutableStateFlow<List<RemapAction>>(emptyList())
     val isLoadingActivities = MutableStateFlow(false)
 
-    // Filtered lists combining search query and sorting
     val filteredQuickToggles: StateFlow<List<RemapAction>> = combine(
         _searchQuery
     ) { (query) ->
@@ -136,7 +135,6 @@ class MainViewModel : ViewModel() {
     fun testAction(context: Context, action: RemapAction? = null) {
         viewModelScope.launch {
             if (action != null) {
-                // Temporarily test specific action
                 prefsManager.setSelectedAction(action)
             }
             ActionExecutor.execute(context)

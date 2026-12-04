@@ -107,7 +107,6 @@ fun AppActivitiesTab(
         return
     }
 
-    // Group activities by package
     val groupedApps: List<AppGroup> = remember(activities) {
         activities.groupBy { it.packageName ?: "" }
             .map { (pkg, acts) ->
@@ -180,7 +179,6 @@ fun AppGroupCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Header Row (Matches Pic 2: App Icon, App Name, Count of activities, Expand/Collapse chevron pill)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -232,7 +230,6 @@ fun AppGroupCard(
 
                 Spacer(Modifier.width(8.dp))
 
-                // Chevron icon inside a circular/rounded pill (as in pic 2)
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
@@ -251,7 +248,6 @@ fun AppGroupCard(
                 }
             }
 
-            // Expanded Activities List
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically() + fadeIn(),
@@ -287,7 +283,6 @@ fun SubActivityItemRow(
     onClick: () -> Unit,
     onTest: () -> Unit
 ) {
-    // Avoid showing app name twice: show distinct activity label or simple name (Task 6)
     val displayTitle = if (action.title.equals(appName, ignoreCase = true)) {
         action.activityName?.substringAfterLast('.') ?: action.title
     } else {
@@ -343,7 +338,6 @@ fun SubActivityItemRow(
                 )
                 Spacer(Modifier.height(2.dp))
 
-                // When selected: show full codename over 2+ lines without ellipsis (Task 7)
                 Text(
                     text = action.activityName ?: "",
                     style = MaterialTheme.typography.labelSmall,

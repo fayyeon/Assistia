@@ -199,7 +199,6 @@ fun MainDashboardScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // 5-page HorizontalPager: 0=Actions, 1=Website, 2=Apps, 3=Activities, 4=About
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 5 })
     val isSearchablePage = pagerState.currentPage in listOf(0, 2, 3)
 
@@ -324,16 +323,13 @@ fun MainDashboardScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         if (isLandscape) {
-            // ================= LANDSCAPE LAYOUT =================
             Row(modifier = Modifier.fillMaxSize()) {
-                // Main Content + Floating Overlay
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        // Fixed compact top bar: title stays small on every page, never scales on scroll
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -413,7 +409,6 @@ fun MainDashboardScreen(
                         )
                     }
 
-                    // Floating Search button / Search bar (landscape)
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -436,7 +431,6 @@ fun MainDashboardScreen(
                     }
                 }
 
-                // Right-side vertical navigation bar (strictly 48dp + end system nav inset only)
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 3.dp,
@@ -479,7 +473,6 @@ fun MainDashboardScreen(
                 }
             }
         } else {
-            // ================= PORTRAIT LAYOUT =================
             val screenHeight = configuration.screenHeightDp.dp
             val expandedHeaderHeight = (screenHeight * 0.40f).coerceAtLeast(250.dp)
             val collapsedHeaderHeight = 52.dp
@@ -637,7 +630,6 @@ fun MainDashboardScreen(
                     )
                 }
 
-                // Docked Bottom Bar: FIXED at bottom (icon-only nav bar, no imePadding)
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 3.dp,
@@ -678,7 +670,6 @@ fun MainDashboardScreen(
                     }
                 }
 
-                // Floating Search layer (only moves with keyboard, portrait)
                 val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
                 Column(
                     modifier = Modifier

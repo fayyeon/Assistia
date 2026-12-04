@@ -1,8 +1,5 @@
 package com.fayyeon.assistia.data
 
-/**
- * Represents any action that can be mapped to the assistant gesture trigger.
- */
 data class RemapAction(
     val id: String,
     val type: ActionType,

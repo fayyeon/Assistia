@@ -40,9 +40,9 @@ import com.fayyeon.assistia.ui.theme.AppIcons
 fun AboutTab() {
     val context = LocalContext.current
     val versionName = try {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.1"
     } catch (_: Exception) {
-        "1.0"
+        "1.0.1"
     }
 
     fun openUrl(url: String) {

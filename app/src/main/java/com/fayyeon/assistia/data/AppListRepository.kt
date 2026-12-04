@@ -88,7 +88,6 @@ object AppListRepository {
             }
         }
 
-        // Sort all app activities strictly in alphabetical order by their display title
         activityActions.sortedBy { it.title.lowercase() }
     }
 }

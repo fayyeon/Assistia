@@ -271,7 +271,6 @@ object ActionExecutor {
             Settings.Global.putInt(context.contentResolver, "low_power", next)
             showToast(context, if (next == 1) "Battery Saver ON" else "Battery Saver OFF")
         } catch (e: SecurityException) {
-            // Needs WRITE_SECURE_SETTINGS via ADB, fallback to settings screen
             openIntentSafely(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
             showToast(context, "Opened Battery Saver (Run ADB command for direct toggle)")
         }

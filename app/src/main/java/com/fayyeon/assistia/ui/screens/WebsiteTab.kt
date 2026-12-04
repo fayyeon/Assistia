@@ -78,7 +78,6 @@ fun WebsiteTab(
         }
     }
 
-    // Clear focus when switching to/from another page so typing indicator isn't active
     LaunchedEffect(isCurrentPage) {
         focusManager.clearFocus(force = true)
     }
@@ -107,7 +106,6 @@ fun WebsiteTab(
             ),
         verticalArrangement = Arrangement.Bottom
     ) {
-        // Theme icon placed above-right of the website box
         Row(
             modifier = Modifier
                 .fillMaxWidth()
