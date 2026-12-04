@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestDefaultAssistant() {
+        Toast.makeText(applicationContext, "Set Assistia as default assistant", Toast.LENGTH_LONG).show()
         val intents = listOf(
             Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
             Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
